@@ -12,7 +12,7 @@ def length_function(word):
 prompt = PromptTemplate.from_template(
     "{a} + {b}는 무엇인가요?"
 )
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 output_parser = StrOutputParser()
 
 from langchain_core.runnables import RunnableLambda

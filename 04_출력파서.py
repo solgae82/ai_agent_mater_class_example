@@ -27,7 +27,7 @@ prompt = PromptTemplate(
     }
 )
 
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 chain = prompt | model | output_parser
 
@@ -56,7 +56,7 @@ prompt = PromptTemplate(
     }
 )
 
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 chain = prompt | model | output_parser
 
@@ -84,7 +84,7 @@ prompt = PromptTemplate(
     }
 )
 
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 chain = prompt | model | output_parser
 
@@ -113,7 +113,7 @@ Return a JSON object like this:
     }
 )
 
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 chain = prompt | model | output_parser
 

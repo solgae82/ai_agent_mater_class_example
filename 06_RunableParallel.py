@@ -7,7 +7,7 @@ from langchain_core.runnables import RunnableParallel
 first_prompt = PromptTemplate.from_template("{topic}을 주제로 농담 하나 해줘.")
 second_prompt = PromptTemplate.from_template("{topic}을 주제로 시 하나 작성해줘.")
 
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 parser = StrOutputParser()
 

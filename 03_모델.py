@@ -5,7 +5,7 @@ from langchain_core.output_parsers import StrOutputParser
 prompt = PromptTemplate.from_template("{topic}에 대해 {level} 수준으로 설명")
 
 model = ChatOpenAI(
-    model="gpt-5-nano"
+    model="gpt-6-luna"
     ,temperature=0.8
     ,max_completion_tokens=2048
     ,max_retries=2

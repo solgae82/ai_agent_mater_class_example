@@ -36,7 +36,7 @@ prompt3 = PromptTemplate(
     }
 )
 #모델
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 #출력파서
 output_parser = StrOutputParser()

@@ -20,7 +20,7 @@ template = """
 """
 
 classifier_prompt = PromptTemplate.from_template(template)
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 output_parser = StrOutputParser()
 
 classifier_chain = classifier_prompt | model | output_parser

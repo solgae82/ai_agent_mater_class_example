@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 prompt = PromptTemplate.from_template("{topic}에 대해 쉽게 설명해 주세요.")
 
 #모델
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 #출력파서
 output_parser = StrOutputParser()

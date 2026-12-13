@@ -13,7 +13,7 @@ question : {question}
 """
 
 prompt = PromptTemplate(template=template1)
-model = ChatOpenAI(model="gpt-5-nano")
+model = ChatOpenAI(model="gpt-6-luna")
 
 chain1 = prompt | model | StrOutputParser()
 answer = chain1.invoke({"question": question})

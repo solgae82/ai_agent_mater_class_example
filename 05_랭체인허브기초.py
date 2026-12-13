@@ -23,7 +23,7 @@ task = """
 # 사용자의 질문
 lazy_prompt = "강아지 눈이 이상해요"
 
-chain = prompt | ChatOpenAI(model="gpt-5-nano") | StrOutputParser()
+chain = prompt | ChatOpenAI(model="gpt-6-luna") | StrOutputParser()
 
 improved_prompt = chain.invoke({"task":task, "lazy_prompt": lazy_prompt})
 
