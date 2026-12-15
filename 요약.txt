@@ -4,7 +4,6 @@ Runnable
     ① |는 단순한 기호가 아니라 Runnable을 연결하는 연산자다.
     ② 딕셔너리를 Runnable과 연결하면 여러 작업을 병렬 구성하는 표현이 될 수 있다.
 
-
     | : 
         앞 작업의 출력을 다음 작업의 입력으로 전달
 
@@ -14,13 +13,41 @@ Runnable
     RunnableLambda(route) : 
         Python 함수를 실행하고, 반환값이 Runnable이면 그 체인까지 실행
 
-핵심 개념 정리
-용어	            의미
-------------------------------------------------------
-Runnable	                    실행 가능한 구성요소의 공통 규격
-RunnableLambda	                일반 Python 함수를 Runnable로 감싸는 객체
-RunnablePassthrough()	        입력 데이터 그대로 전달
-RunnablePassthrough.assign()	기존 딕셔너리를 유지하면서 실행 결과를 추가 또는 갱신
-RunnableSequence	            Runnable들을 순차적으로 실행하는 객체
-RunnableParallel	            동일한 입력으로 여러 Runnable을 병렬 실행하는 객체
-LCEL	                        Runnable들을 조립하여 실행 흐름을 구성하는 표현 방식
+    핵심 개념 정리
+    용어	            의미
+    ------------------------------------------------------
+    Runnable	                    실행 가능한 구성요소의 공통 규격
+    RunnableLambda	                일반 Python 함수를 Runnable로 감싸는 객체
+    RunnablePassthrough()	        입력 데이터 그대로 전달
+    RunnablePassthrough.assign()	기존 딕셔너리를 유지하면서 실행 결과를 추가 또는 갱신
+    RunnableSequence	            Runnable들을 순차적으로 실행하는 객체
+    RunnableParallel	            동일한 입력으로 여러 Runnable을 병렬 실행하는 객체
+    LCEL	                        Runnable들을 조립하여 실행 흐름을 구성하는 표현 방식
+
+ChatPromptTemplate은 튜플의 첫 번째 요소를 메시지 역할을 나타내는 문자열로 해석.
+    
+    - ChatPromptTemplate : 최종 메시지 목록 조립
+
+    from langchain_core.messages import (
+        BaseMessage,    # 기본메시지(부모클래스)
+        SystemMessage,  # system(자식클래스)
+        HumanMessage,   # human(자식클래스)
+        AIMessage       # ai(자식클래스)
+    )
+
+    (변환 예제)
+    튜플 → 메시지 템플릿 객체 → 실제 메시지 객체
+        "system" -> SystemMessagePromptTemplate -> SystemMessage
+
+    최종 요약
+    (역할 문자열 =>	최종 생성되는 객체)
+    "system" =>	SystemMessage
+    "human"  => HumanMessage
+    "ai"     => AIMessage
+
+메시지 저장
+
+- ChatMessageHistory : 대화 내역 저장
+    history.add_user_message(question)
+    history.add_ai_message(answer)
+- MessagesPlaceholder : 실행 시점에 대화 내역 삽입
