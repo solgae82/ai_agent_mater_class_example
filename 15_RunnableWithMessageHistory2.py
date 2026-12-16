@@ -9,11 +9,11 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 
 user_chats = {} # 사용자별 대화를 저장하는 딕셔너리
 
-def get_user_chat(sesssion_id): 
-    if sesssion_id not in user_chats: 
-        user_chats[sesssion_id] = ChatMessageHistory()
+def get_user_chat(session_id): 
+    if session_id not in user_chats: 
+        user_chats[session_id] = ChatMessageHistory()
 
-    return user_chats[sesssion_id]
+    return user_chats[session_id]
 
 # runnable 객체 구성
 prompt = ChatPromptTemplate([
@@ -53,10 +53,10 @@ response2 = chain_with_session_id.invoke(
     {"question": question2},
     config={"session_id":"user2"} 
 )
-print(f"사용자1: {question2}")
+print(f"사용자2: {question2}")
 print(f"AI: {response2}")
 """
-용자1: 안녕! 나는 자취생을 위한 요리가 궁금해.
+사용자2: 안녕! 나는 자취생을 위한 요리가 궁금해.
 AI: 안녕! 자취 요리는 **재료를 적게 쓰고, 조리와 설거지가 간단하며,..(블라블라)
 """
 
@@ -87,6 +87,7 @@ AI: 정확히는 알 수 없지만, **자취생을 위한 간단한 요리나 �
 # 기타 , 사용자별 결과 출력
 print("------- 사용자별 결과 출력 --------")
 for key, value in user_chats.items(): 
+    print(key,len(value.messages))
     for message in value.messages: 
         speaker = key if "Human" in str(type(message)) else "AI"
         print(f"{speaker}: {message.content}")

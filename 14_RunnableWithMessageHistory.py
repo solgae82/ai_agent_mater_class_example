@@ -30,7 +30,7 @@ from langchain_core.runnables.history import RunnableWithMessageHistory
 
 chain_with_message = RunnableWithMessageHistory(
     chain,
-    get_chat_history,   # 대화 내역 저장소를 반환 함수
+    get_chat_history,   # 대화 내역 저장소 반환 함수
     input_messages_key="question", # 입력(질문) 키 이름
     history_messages_key="history" # 이전 기록 키 이름
 )
@@ -42,9 +42,7 @@ print(f"사용자: {question1}")
 print(f"AI: {response1}")
 """
 사용자: 안녕! 내 직업은 영화 감독이야.
-AI: 안녕하세요! 영화 감독이시군요. 반가워요 😊 
-요즘 준비 중인 작품이나 고민하고 계신 일이 있으신가요? 
-기획부터 시나리오, 촬영 아이디어까지 함께 이야기해 봐요.
+AI: 안녕하세요! 영화 감독이시군요..(블라블라)
 """
 
 # 두번째 대화 (기억 체크)
@@ -54,5 +52,14 @@ print(f"사용자: {question2}")
 print(f"AI: {response2}")
 """
 사용자: 내 직업 기억해?.
+AI: 네, 기억해요. 영화 감독이시라고 하셨어요!
+"""
+
+print("------------")
+print(get_chat_history())
+"""
+Human: 안녕! 내 직업은 영화 감독이야.
+AI: 안녕하세요! 영화 감독이시군요..(블라블라)
+Human: 내 직업 기억해?.
 AI: 네, 기억해요. 영화 감독이시라고 하셨어요!
 """
