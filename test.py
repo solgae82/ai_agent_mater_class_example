@@ -1,30 +1,30 @@
-from langchain_community.chat_message_histories import ChatMessageHistory
+import streamlit as st
+import numpy as np
+import pandas as pd
 
+st.title("메인 페이지")
+st.write("Hello world!")
+st.markdown("Hello *world!*")
+st.title("st and langchain")
+st.header("basic grammer")
+st.subheader("텍스트 요소")
+st.write("write를 활용한 데이터 출력")
 
-# get_user_chat() 분석
-user_chats = {}
+chart_data = pd.DataFrame(
+    np.random.randn(5,3),
+    columns=['a','b','c']
+)
 
-def get_user_chat(session_id):
-    print("전달된 session_id: ", session_id)
-    if session_id not in user_chats:
-        user_chats[session_id] = ChatMessageHistory()
+st.write(chart_data)
+st.line_chart(chart_data)
+col1,col2,col3 = st.columns([1,1,1], vertical_alignment="bottom")
 
-    return user_chats[session_id]
-
-
-history1 = get_user_chat("user1")
-history2 = get_user_chat("user2")
-
-print(user_chats)
-"""
-{'user1': InMemoryChatMessageHistory(messages=[]), 'user2': InMemoryChatMessageHistory(messages=[])}
-"""
-
-print(history1 is history2) # False
-print(history1 is get_user_chat("user1")) # True
-
-# ChatMessageHistory = InMemoryChatMessageHistory 별칭
-from langchain_community.chat_message_histories import ChatMessageHistory
-from langchain_core.chat_history import InMemoryChatMessageHistory
-
-print(ChatMessageHistory is InMemoryChatMessageHistory) # True
+with col1: 
+    st.header("A cat")
+    st.image("https://static.streamlit.io/examples/cat.jpg")
+with col2: 
+    st.header("A dog")
+    st.image("https://static.streamlit.io/examples/dog.jpg")
+with col3: 
+    st.header("A owl")
+    st.image("https://static.streamlit.io/examples/owl.jpg")
