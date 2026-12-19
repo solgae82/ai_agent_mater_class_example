@@ -51,3 +51,17 @@ ChatPromptTemplate은 튜플의 첫 번째 요소를 메시지 역할을 나타�
     history.add_user_message(question)
     history.add_ai_message(answer)
 - MessagesPlaceholder : 실행 시점에 대화 내역 삽입
+
+--------------
+"""
+Agent 기본 동작 원리
+
+1. 개발자 : LLM, 도구, 시스템 프롬프트를 제공한다.
+2. LLM    : 질문에 따라 도구 사용 여부와 인자를 결정한다.
+3. Agent  : 요청된 도구를 실행하고 결과를 LLM에 전달한다.
+4. LLM    : 추가 도구 호출을 요청하거나 최종 답변을 생성한다.
+
+※ 도구 선택 및 인자의 정확성은 보장되지 않는다.
+※ 프롬프트에 의한 지시는 코드에 의한 강제와 다르다.
+※ 정확성과 안전성이 필요한 영역은 코드로 통제한다.
+"""
