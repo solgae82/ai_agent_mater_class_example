@@ -65,3 +65,54 @@ Agent 기본 동작 원리
 ※ 프롬프트에 의한 지시는 코드에 의한 강제와 다르다.
 ※ 정확성과 안전성이 필요한 영역은 코드로 통제한다.
 """
+
+agent = create_agent(
+    model=model,
+    tools=[calculator, get_weather_units],
+    system_prompt="""
+        당신은 도움이 되는 AI 어시스턴트입니다. 사용자의 질문에 정확하게 답하세요.
+        상황에 맞는 도구를 반드시 사용하여 답변합니다.
+    """
+)
+
+
+result = agent.invoke({
+    "messages": [{"role": "user", "content": "5 × 12는?"}]
+})
+
+print(result["messages"][-1].content)
+
+-------------- stream()
+"""
+Agent의 stream() 기본 사용 규약
+
+1. 입력 데이터 구조는 invoke()와 동일하다.
+2. stream_mode="updates"는 실행 단계별 상태 변경을 반환한다.
+3. 반환값은 반복 가능한 스트림(iterator)이다.
+4. for문을 통해 개별 chunk를 전달받는다.
+5. 이번 실습에서 확인한 chunk는 dict 형태이다.
+   - model : LLM 실행 단계
+   - tools : 도구 실행 단계
+   - messages : 해당 단계에서 생성된 메시지 리스트
+6. 실행 단계 및 반환 횟수는 고정되어 있지 않다.
+"""
+
+for chunk in agent.stream(
+    {"messages": messages},
+    stream_mode="updates"
+):
+    print(chunk)
+
+"""
+ReAct (Reasoning + Acting)
+
+LLM의 판단과 외부 도구의 실행을 결합하고,
+실행 결과를 다시 LLM에 전달하여
+추가 행동 또는 최종 답변을 결정하는 방식.
+
+핵심 실행 구조:
+    판단 → 행동 → 관찰 → 재판단
+
+LangChain은 이러한 반복 실행과
+메시지 관리를 자동화해 주는 프레임워크다.
+"""
