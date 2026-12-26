@@ -1,2 +1,4 @@
 langchain_paper*
 venv
+__pycache__
+chroma_data
