@@ -1,5 +1,39 @@
+===================== 한눈에 보기 
 
-Runnable 
+
+4장 — 실행과 조합	
+Runnable	        실행 가능한 공통 규격의 부품
+RunnableLambda	    일반 함수를 공통 규격의 부품으로 변환
+RunnableSequence	부품의 순차 연결
+RunnableParallel	동일한 입력을 여러 부품에 전달
+RunnablePassthrough	입력 데이터를 그대로 통과시킴
+
+5장 — 대화 기억	
+ChatMessageHistory	        대화 내용을 보관하는 저장소
+MessagesPlaceholder	        프롬프트에 대화 내역이 들어갈 자리
+RunnableWithMessageHistory	대화 내역의 주입과 저장을 자동화하는 래퍼
+
+6장 — 화면 구현	
+Streamlit	파이썬 코드로 웹 UI를 만드는 도구
+
+7장 — 에이전트	
+@tool	        일반 함수를 LLM이 활용할 수 있는 도구로 변환
+create_agent()	LLM과 도구를 연결하여 에이전트 실행 구조를 구성
+agent.invoke()	에이전트를 실행하고 최종 상태를 반환
+agent.stream()	에이전트의 실행 결과를 진행 과정에 따라 전달
+ReAct	판단 → 도구 실행 → 결과 관찰 → 재판단
+
+8장 — RAG (현재)	
+Document	문서 본문과 메타데이터를 담는 공통 객체
+Loader	    원천 데이터를 Document로 변환
+Splitter	문서를 검색하기 좋은 크기로 분할
+Embedding	텍스트를 의미 검색용 벡터로 변환
+Vector DB	벡터를 저장하고 유사한 데이터를 검색
+Retriever	검색 기능을 공통 실행 규격으로 제공
+
+=====================
+
+Runnable (Runnable은 랭체인에서 실행 가능한 공통 규격의 부품)
 
     ① |는 단순한 기호가 아니라 Runnable을 연결하는 연산자다.
     ② 딕셔너리를 Runnable과 연결하면 여러 작업을 병렬 구성하는 표현이 될 수 있다.
@@ -45,14 +79,40 @@ ChatPromptTemplate은 튜플의 첫 번째 요소를 메시지 역할을 나타�
     "human"  => HumanMessage
     "ai"     => AIMessage
 
-메시지 저장
+-------------- 메시지 저장
+기본 ChatMessageHistory
+    - ChatMessageHistory : 대화 내역 저장
+        history.add_user_message(question)
+        history.add_ai_message(answer)
+    - MessagesPlaceholder : 실행 시점에 대화 내역 삽입
 
-- ChatMessageHistory : 대화 내역 저장
-    history.add_user_message(question)
-    history.add_ai_message(answer)
-- MessagesPlaceholder : 실행 시점에 대화 내역 삽입
 
---------------
+RunnableWithMessageHistory 구조
+
+    # 대화 내역 저장소 생성
+    auto_history = ChatMessageHistory()
+
+    # 대화 내역 저장소 객체 반환 함수
+    def get_chat_history(): 
+        return auto_history
+
+    chain = prompt | model | output_parser
+
+    chain_with_message = RunnableWithMessageHistory(
+        chain,
+        get_chat_history,   # 대화 내역 저장소 반환 함수
+        input_messages_key="question", # 입력(질문) 키 이름
+        history_messages_key="history" # 이전 기록 키 이름
+    )
+
+    question1 = "안녕! 내 직업은 영화 감독이야."
+    response1 = chain_with_message.invoke({"question": question1})
+
+    # 두번째 대화 (기억 체크)
+    question2 = "내 직업 기억해?."
+    response2 = chain_with_message.invoke({"question": question2})
+
+-------------- create_agent()
 """
 Agent 기본 동작 원리
 
@@ -82,7 +142,7 @@ result = agent.invoke({
 
 print(result["messages"][-1].content)
 
--------------- stream()
+-------------- agent.stream()
 """
 Agent의 stream() 기본 사용 규약
 
@@ -103,6 +163,7 @@ for chunk in agent.stream(
 ):
     print(chunk)
 
+-------------- ReAct
 """
 ReAct (Reasoning + Acting)
 
