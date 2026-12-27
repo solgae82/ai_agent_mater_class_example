@@ -35,7 +35,7 @@ Retriever	검색 기능을 공통 실행 규격으로 제공
 
 Runnable (Runnable은 랭체인에서 실행 가능한 공통 규격의 부품)
 
-    ① |는 단순한 기호가 아니라 Runnable을 연결하는 연산자다.
+    ① '|' 는 단순한 기호가 아니라 Runnable을 연결하는 연산자다.
     ② 딕셔너리를 Runnable과 연결하면 여러 작업을 병렬 구성하는 표현이 될 수 있다.
 
     | : 
@@ -58,7 +58,29 @@ Runnable (Runnable은 랭체인에서 실행 가능한 공통 규격의 부품)
     RunnableParallel	            동일한 입력으로 여러 Runnable을 병렬 실행하는 객체
     LCEL	                        Runnable들을 조립하여 실행 흐름을 구성하는 표현 방식
 
-ChatPromptTemplate은 튜플의 첫 번째 요소를 메시지 역할을 나타내는 문자열로 해석.
+-------------- PromptTemplate
+
+    # 1. from_template 사용
+    prompt1 = PromptTemplate.from_template("{topic}에 대해 {level} 수준으로 설명")
+    chain1 = prompt1 | model | output_parser
+    response = chain1.invoke({"topic":"인공지능", "level":"초등학생"})
+
+    # 2. PromptTemplate 사용
+    prompt2 = PromptTemplate(
+        template="{topic}에 대해 {level} 수준으로 설명해 주세요",
+        input_variables=["topic","level"],
+        partial_variables={
+            "topic":"양자역학",
+            #"level":"초등학생"
+        }
+    )
+
+    chain2 = prompt2 | model | output_parser
+    response = chain2.invoke({"topic":"인공지능", "level":"초등학생"})
+
+-------------- ChatPromptTemplate
+
+은 튜플의 첫 번째 요소를 메시지 역할을 나타내는 문자열로 해석.
     
     - ChatPromptTemplate : 최종 메시지 목록 조립
 
@@ -80,6 +102,7 @@ ChatPromptTemplate은 튜플의 첫 번째 요소를 메시지 역할을 나타�
     "ai"     => AIMessage
 
 -------------- 메시지 저장
+
 기본 ChatMessageHistory
     - ChatMessageHistory : 대화 내역 저장
         history.add_user_message(question)
