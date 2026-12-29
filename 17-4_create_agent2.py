@@ -30,7 +30,7 @@ agent = create_agent(
 )
 
 result = agent.invoke({"messages":[{"role":"user", "content": "5 x 12는?"}]})
-print(result)
+#print(result)
 """
 {
   "messages": [
