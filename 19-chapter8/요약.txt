@@ -1,0 +1,179 @@
+
+document_chunking_01.py
+문서 읽기, 분할, 메타데이터 설정 (전처리 과정)
+
+create_vector_db_02.py
+임베딩 및 벡터 DB 구축
+
+retriever_search_03.py
+벡터 DB에서 관련 문서 검색
+
+RAG_agent_04.py
+문서 검색 기능을 Agent의 도구로 연결
+
+data 디렉토리: 
+    Python_AI_Glossary_Guide.txt
+    meritz_pet_insurance.pdf
+
+-------------
+
+- 1단계 — 문서 로딩과 청킹
+- 2단계 — 임베딩과 벡터 DB 구축
+- 3단계 — 문서 검색 및 검색 조건 설정
+- 4단계 — RAG Agent 완성
+
+------------- 전처리 코드 맛뵈기 
+파일: document_chunking_01.py
+
+ai_loader = TextLoader("data/Python_AI_Glossary_Guide.txt", encoding="utf-8")
+ai_docs = ai_loader.load()
+
+# 청킹 설정: 200자씩 자르고, 인접한 청크 사이 20자는 겹치게 (overlap) 설정
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=200,
+    chunk_overlap=20
+)
+
+# AI 용어 청킹
+ai_chunks = text_splitter.split_documents(ai_docs)
+# print(len(ai_chunks)) # 100
+
+------------ 전처리 (청킹)결과 chroma (벡터 DB)에 저장 
+파일: create_vector_db_02.py
+
+패키지 설치 : 
+    python -m pip install langchain-chroma
+
+한번만 실행: chroma_data 디렉토리가 생기고 벡터 DB 가 저장된다.
+
+    from langchain_openai import OpenAIEmbeddings
+    from langchain_chroma import Chroma
+    from document_chunking_01 import ai_chunks, insurance_chunks
+
+    # 임베딩 모델을 설정합니다.
+    embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+
+    # 1. 모든 청크를 하나의 리스트로 합친다.
+    all_chunks = ai_chunks + insurance_chunks
+
+    # 2. Chroma DB를 영구적으로 저장할 경로 설정
+    persist_directory = "chroma_data"
+
+    # 3. Chroma DB 생성 및 저장
+    vectorstore = Chroma.from_documents(
+        documents=all_chunks,
+        embedding=embedding_model,
+        persist_directory=persist_directory
+    )
+
+    # 생성 DB 확인
+    print(type(vectorstore)) # <class 'langchain_chroma.vectorstores.Chroma'>
+
+    print(len(vectorstore.get()["ids"])) # 212
+
+
+------------ 벡터 DB 검색 방식 1
+파일: retriever_search_03.py
+
+    # 임베딩 모델 설정
+    embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+
+    # 1. 저장된 데이터베이스를 다시 불러오기 (생성 아님!)
+    retrieved_vectorstore = Chroma(
+        persist_directory="chroma_data",
+        embedding_function=embedding_model
+    )
+
+    query = "객체 지향 프로그래밍이란?"
+
+    results = retrieved_vectorstore.similarity_search(
+         query, # 검색 문장
+         k=3 # 유사도 높은 문서 3개 반환
+    )
+
+    for doc in results: 
+         print("-------------")
+         print("page_content=>",doc.page_content)
+         print("metadata=>",doc.metadata)
+    """
+    -------------
+    page_content=> 정의: ORM은 객체 지향 프로그래밍에서 ..블라블라
+    ---
+    Pytest
+    정의: Pytest는 Python용 테스트 프레임워크로..블라블라
+    metadata=> {'source_type': 'glossary', 'category': 'AI & Python', 
+    'source': 'data/Python_AI_Glossary_Guide.txt'}
+    -------------
+    page_content=> 파이썬 기초 개념
+    ---
+    OOP (Object-Oriented Programming)
+    정의: 객체 지향 프로그래밍(OOP)은 .. 블라블라
+    ---
+    metadata=> {'source': 'data/Python_AI_Glossary_Guide.txt', 
+    'source_type': 'glossary', 'category': 'AI & Python'}
+    -------------
+    page_content=> 예시: 예를 들어 파일 입출력에서 .. 블라블라
+    ---
+    Duck Typing (덕 타이핑) .. 블라블라
+    metadata=> {'source_type': 'glossary', 'category': 'AI & Python', 
+    'source': 'data/Python_AI_Glossary_Guide.txt'}
+    """
+------------ 벡터 검색방식 2
+파일: retriever_search_03.py
+
+    # 임베딩 모델 설정
+    embedding_model = OpenAIEmbeddings(model="text-embedding-3-small")
+
+    # 1. 저장된 데이터베이스를 다시 불러오기 (생성 아님!)
+    retrieved_vectorstore = Chroma(
+        persist_directory="chroma_data",
+        embedding_function=embedding_model
+    )
+
+    query = "객체 지향 프로그래밍이란?"
+
+    # Retriever 생성 (다른 방식 호출)
+    retriever = retrieved_vectorstore.as_retriever(
+        search_type="similarity",
+        search_kwargs={"k":3}
+    )
+
+    # Retriever 실행
+    results = retriever.invoke(query)
+
+    print(type(retriever)) # <class 'langchain_core.vectorstores.base.VectorStoreRetriever'>
+    print(type(results)) # <class 'list'>
+
+    for doc in results: 
+        print("-------invoke")
+        print(doc.page_content)
+
+    """
+    -------invoke
+    정의: ORM은 객체 지향 프로그래밍에서.. 블라블라
+    ---
+    Pytest
+    정의: Pytest는 Python용 테스트 프레임워크로 .. 블라블라
+    -------invoke
+    파이썬 기초 개념
+    ---
+    OOP (Object-Oriented Programming)
+    정의: 객체 지향 프로그래밍(OOP)은 데이터와 .. 블라블라
+    ---
+    -------invoke
+    예시: 예를 들어 파일 입출력에서 .. 블라브라
+    ---
+    Duck Typing (덕 타이핑) .. 블라블라
+    """
+
+------------ 
+
+
+------------
+이번 실습에서 우리가 직접 작성하지 않은 로직을 생각해 봐.
+- 질문의 의도를 파악하는 로직
+- 검색 도구의 사용 여부를 결정하는 로직
+- 검색어를 재구성하는 로직
+- 검색 결과에서 필요한 내용을 선별하는 로직
+- 최종 답변을 구성하는 로직
+이 모든 것을 LLM이 수행했어.

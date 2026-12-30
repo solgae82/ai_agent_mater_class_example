@@ -9,6 +9,16 @@ ai_docs = ai_loader.load()
 # print(len(ai_docs)) # 1
 # print(type(ai_docs[0])) # <class 'langchain_core.documents.base.Document'>
 # print(ai_docs[0].metadata) # {'source': 'data/Python_AI_Glossary_Guide.txt'}
+# print(ai_docs[0].page_content) # 파이썬 기초 개념...
+# print(ai_docs)
+"""
+[
+    Document(
+        metadata={'source': 'data/Python_AI_Glossary_Guide.txt'},
+        page_content='파이썬 기초 개념...'
+    )
+]
+"""
 
 # 2. 팻보험 약관 로드 (PDF 파일)
 insurance_loader = PyPDFLoader("data/meritz_pet_insurance.pdf")
