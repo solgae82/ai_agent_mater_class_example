@@ -40,17 +40,39 @@ messages = [{
     "content": query
 }]
 
+# updates — 노드별 상태 변경분 출력
 for chunk in agent.stream(
     {"messages": messages},
     stream_mode="updates"  
 ): 
+    print("(동작) 첫번째 출력: ")
+    for step_name, state in chunk.items():
+            print(step_name,":", end="")
+    
+            for msg in state["messages"]:
+                print(type(msg).__name__)
+    
+            print("-----------")
 
-    text, flag = FormatCode(str(chunk), style_config=style)
-    print("--------------------",flag)
-    print(text)
+    # print("(동작) 두번째 출력: ")
+    # text, flag = FormatCode(str(chunk), style_config=style)
+    # print("--------------------",flag)
+    # print(text)
 
+    
 
 """
+(동작) 첫번째 출력: 
+model :AIMessage
+-----------
+tools :ToolMessage
+-----------
+model :AIMessage
+-----------
+"""
+
+"""
+(동작) 두번째 출력: 
 -------------------- True
 {
     'model': {
